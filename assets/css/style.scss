@@ -258,3 +258,20 @@ body::before {
 .btn-volver:hover {
   background-color: #061a33;
 }
+
+/* --- Imágenes dentro de los artículos (Mediante URL) --- */
+.img-articulo {
+  display: block;
+  margin: 25px auto;
+  max-width: 100%;
+  width: 600px; /* Tamaño máximo para que no se vean gigantes */
+  height: auto;
+  border-radius: 8px;
+  border: 3px solid #ffffff; /* Borde blanco para que resalten */
+  box-shadow: 0 5px 15px rgba(0,0,0,0.15);
+  transition: transform 0.3s ease;
+}
+
+.img-articulo:hover {
+  transform: scale(1.02); /* Efecto de zoom al pasar el mouse */
+}

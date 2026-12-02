@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>RA Maqueta GPU</title>
+
+  <!-- A-Frame + MindAR Image Tracking -->
+  <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
+
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      overflow: hidden;
+      font-family: Arial, sans-serif;
+      background: #0d1117;
+      color: #ffffff;
+    }
+
+    /* Barra inferior para cambiar etiqueta de modo durante la demo */
+    .hud-modos {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 20;
+      display: flex;
+      gap: 8px;
+      background: rgba(15, 20, 30, 0.85);
+      padding: 8px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+
+    .hud-modos button {
+      border: none;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+      background: #232b3b;
+      color: #e6edf3;
+    }
+
+    .hud-modos button.activo {
+      background: #00b4d8;
+      color: #071018;
+    }
+  </style>
+</head>
+<body>
+  <!-- Selector manual de modo para la presentación -->
+  <div class="hud-modos">
+    <button id="btn-reposo" class="activo" onclick="setModo('REPOSO', '#38bdf8')">1. Reposo</button>
+    <button id="btn-gaming" onclick="setModo('GAMING', '#c084fc')">2. Gaming</button>
+    <button id="btn-turbo" onclick="setModo('TURBO', '#fb7185')">3. Turbo</button>
+  </div>
+
+  <a-scene
+    mindar-image="imageTargetSrc: ./targets.mind; maxTrack: 1; filterMinCF: 0.001; filterBeta: 0.01;"
+    color-space="sRGB"
+    renderer="colorManagement: true, physicallyCorrectLights"
+    vr-mode-ui="enabled: false"
+    device-orientation-permission-ui="enabled: false">
+
+    <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
+
+    <!-- Entidad anclada al marcador/imagen detectada (index 0) -->
+    <a-entity mindar-image-target="targetIndex: 0">
+
+      <!-- Etiqueta principal de estado/modo -->
+      <a-plane id="panel-modo" position="0 0.48 0.04" width="1.15" height="0.22"
+               color="#0f172a" material="opacity: 0.88; transparent: true">
+        <a-text id="texto-modo" value="MODO ACTIVO: REPOSO" align="center" color="#38bdf8"
+                width="1.8" position="0 0 0.01"></a-text>
+      </a-plane>
+
+      <!-- Etiqueta Núcleo / Matriz 8x8 -->
+      <a-plane position="0 0.05 0.04" width="0.72" height="0.18"
+               color="#111827" material="opacity: 0.85; transparent: true">
+        <a-text value="Nucleo / Matriz (64 LEDs)" align="center" color="#ffffff"
+                width="1.35" position="0 0 0.01"></a-text>
+      </a-plane>
+
+      <!-- Etiqueta Chips VRAM -->
+      <a-plane position="0 -0.24 0.04" width="0.86" height="0.18"
+               color="#111827" material="opacity: 0.85; transparent: true">
+        <a-text value="VRAM x4 (8 LEDs / Bus D26)" align="center" color="#93c5fd"
+                width="1.4" position="0 0 0.01"></a-text>
+      </a-plane>
+
+      <!-- Etiqueta Controlador y Switch -->
+      <a-plane position="0 -0.50 0.04" width="0.92" height="0.18"
+               color="#111827" material="opacity: 0.85; transparent: true">
+        <a-text value="ESP32 + Switch (D18 / D23)" align="center" color="#fcd34d"
+                width="1.4" position="0 0 0.01"></a-text>
+      </a-plane>
+
+    </a-entity>
+  </a-scene>
+
+  <script>
+    function setModo(nombreModo, colorHex) {
+      const textoEl = document.getElementById("texto-modo");
+      textoEl.setAttribute("value", "MODO ACTIVO: " + nombreModo);
+      textoEl.setAttribute("color", colorHex);
+
+      document.querySelectorAll(".hud-modos button").forEach(btn => btn.classList.remove("activo"));
+      if (nombreModo === "REPOSO") document.getElementById("btn-reposo").classList.add("activo");
+      if (nombreModo === "GAMING") document.getElementById("btn-gaming").classList.add("activo");
+      if (nombreModo === "TURBO")  document.getElementById("btn-turbo").classList.add("activo");
+    }
+  </script>
+</body>
+</html>
