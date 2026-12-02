@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>RA Maqueta GPU</title>
+  <title>RA Maqueta GPU - TecNM Celaya</title>
 
   <!-- A-Frame + MindAR Image Tracking -->
   <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
@@ -14,15 +14,50 @@
     body {
       margin: 0;
       overflow: hidden;
-      font-family: Arial, sans-serif;
+      font-family: 'Segoe UI', Arial, sans-serif;
       background: #0d1117;
       color: #ffffff;
+    }
+
+    /* Botón para volver a la página principal */
+    .btn-volver-ar {
+      position: fixed;
+      top: 20px;
+      left: 20px;
+      z-index: 100;
+      background-color: #0b2e59; /* Azul TecNM */
+      color: white;
+      padding: 10px 15px;
+      border-radius: 8px;
+      text-decoration: none;
+      font-weight: bold;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+      border: 1px solid rgba(255,255,255,0.2);
+      font-size: 14px;
+    }
+
+    /* Instrucción superior */
+    .instruccion-ar {
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 100;
+      background: rgba(11, 46, 89, 0.85); /* Azul TecNM con transparencia */
+      color: white;
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: bold;
+      pointer-events: none;
+      text-align: center;
+      border: 1px solid rgba(255,255,255,0.3);
     }
 
     /* Barra inferior para cambiar etiqueta de modo durante la demo */
     .hud-modos {
       position: fixed;
-      bottom: 16px;
+      bottom: 20px;
       left: 50%;
       transform: translateX(-50%);
       z-index: 20;
@@ -43,6 +78,7 @@
       cursor: pointer;
       background: #232b3b;
       color: #e6edf3;
+      transition: background 0.2s;
     }
 
     .hud-modos button.activo {
@@ -52,6 +88,10 @@
   </style>
 </head>
 <body>
+  <!-- Botón de regreso e instrucciones -->
+  <a href="index.html" class="btn-volver-ar">⬅ Inicio</a>
+  <div class="instruccion-ar">Apunta la cámara al marcador de la maqueta</div>
+
   <!-- Selector manual de modo para la presentación -->
   <div class="hud-modos">
     <button id="btn-reposo" class="activo" onclick="setModo('REPOSO', '#38bdf8')">1. Reposo</button>
