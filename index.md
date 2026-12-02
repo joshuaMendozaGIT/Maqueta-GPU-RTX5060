@@ -40,12 +40,10 @@
 </div>
 
 <!-- BANNER DESTACADO DE REALIDAD AUMENTADA -->
-<a href="ar.html" style="display: block; text-decoration: none !important; margin-bottom: 30px;">
-  <div style="background: linear-gradient(135deg, #007a33, #0b2e59); padding: 25px; border-radius: 10px; text-align: center; box-shadow: 0 8px 20px rgba(0,0,0,0.2); border: 2px solid white; transition: transform 0.3s ease;">
-    <h2 style="color: white !important; margin: 0 0 10px 0; border: none !important; font-size: 1.8em;">📱 Experimenta la Realidad Aumentada</h2>
-    <p style="color: #e0e0e0; margin: 0; font-size: 1.1em;">Haz clic aquí para abrir la cámara de tu celular y ver la maqueta de la GPU en 3D sobre el mundo real.</p>
-  </div>
-</a>
+<div onclick="window.location.href='ar.html';" style="display: block; cursor: pointer; margin-bottom: 30px; background: linear-gradient(135deg, #007a33, #0b2e59); padding: 25px; border-radius: 10px; text-align: center; box-shadow: 0 8px 20px rgba(0,0,0,0.2); border: 2px solid white; transition: transform 0.3s ease;">
+  <h2 style="color: white !important; margin: 0 0 10px 0; border: none !important; font-size: 1.8em;">📱 Experimenta la Realidad Aumentada</h2>
+  <p style="color: #e0e0e0; margin: 0; font-size: 1.1em;">Haz clic aquí para abrir la cámara de tu celular y ver la maqueta de la GPU en 3D sobre el mundo real.</p>
+</div>
 
 ## Resumen del Proyecto
 
