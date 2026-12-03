@@ -10,17 +10,18 @@
 
   <style>
     body { margin: 0; overflow: hidden; font-family: 'Segoe UI', Arial, sans-serif; background: #0d1117; color: #fff; }
-    
+
     /* Botón Volver */
     .btn-volver-ar { position: fixed; top: 20px; left: 20px; z-index: 100; background-color: #0b2e59; color: white; padding: 10px 15px; border-radius: 8px; text-decoration: none; font-weight: bold; box-shadow: 0 4px 6px rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.2); font-size: 14px; }
-    
+
     /* Instrucción superior */
     .instruccion-ar { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); z-index: 100; background: rgba(11, 46, 89, 0.85); color: white; padding: 8px 16px; border-radius: 20px; font-size: 12px; font-weight: bold; pointer-events: none; text-align: center; border: 1px solid rgba(255,255,255,0.3); }
-    
-    /* Controles de Modo (Abajo) */
-    .hud-modos { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 20; display: flex; gap: 8px; background: rgba(15, 20, 30, 0.85); padding: 8px 12px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.18); }
+
+    /* Controles de Modo y BLE (Abajo) */
+    .hud-modos { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 20; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; background: rgba(15, 20, 30, 0.88); padding: 8px 12px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.18); max-width: 95vw; }
     .hud-modos button { border: none; border-radius: 8px; padding: 8px 12px; font-size: 13px; font-weight: bold; cursor: pointer; background: #232b3b; color: #e6edf3; transition: background 0.2s; }
     .hud-modos button.activo { background: #00b4d8; color: #071018; }
+    #btn-ble.conectado { background: #007a33; color: #ffffff; }
 
     /* PANTALLA DE INICIO (Para permisos de cámara) */
     #pantalla-inicio {
@@ -61,13 +62,15 @@
   <div class="instruccion-ar" style="display: none;" id="instruccion">Apunta al interior o exterior de la maqueta</div>
 
   <div class="hud-modos" style="display: none;" id="hud-modos">
-    <button id="btn-reposo" class="activo" onclick="setModo('REPOSO', '#38bdf8')">1. Reposo</button>
-    <button id="btn-gaming" onclick="setModo('GAMING', '#c084fc')">2. Gaming</button>
-    <button id="btn-turbo" onclick="setModo('TURBO', '#fb7185')">3. Turbo</button>
+    <button id="btn-ble" onclick="conectarBLE()">🔗 BLE</button>
+    <button id="btn-normal" class="activo" onclick="setModo('NORMAL', '#38bdf8', true)">1. Normal</button>
+    <button id="btn-gamer" onclick="setModo('GAMER', '#c084fc', true)">2. Gamer</button>
+    <button id="btn-boost" onclick="setModo('BOOST', '#fb7185', true)">3. Boost</button>
   </div>
 
   <!-- ESCENA AR -->
-<a-scene mindar-image="imageTargetSrc: ./targets.mind; maxTrack: 2; filterMinCF: 0.001; filterBeta: 0.01;"
+  <a-scene id="ar-scene"
+           mindar-image="imageTargetSrc: ./targets.mind; maxTrack: 2; filterMinCF: 0.001; filterBeta: 0.01;"
            color-space="sRGB" renderer="colorManagement: true, physicallyCorrectLights"
            vr-mode-ui="enabled: false" device-orientation-permission-ui="enabled: false">
 
@@ -78,12 +81,12 @@
     <!-- ========================================== -->
     <a-entity mindar-image-target="targetIndex: 0">
       <a-entity scale="0.6 0.6 0.6">
-        
+
         <a-image src="assets/images/logo-tecnm.png" position="-0.9 0.9 0" width="0.6" height="0.2"></a-image>
         <a-image src="assets/images/logo-itcelaya.png" position="0.9 0.9 0" width="0.3" height="0.3"></a-image>
 
         <a-plane position="0 0.9 0" width="1.2" height="0.15" color="#0b2e59" material="opacity: 0.9; transparent: true">
-          <a-text id="texto-modo-int" value="SISTEMA: REPOSO" align="center" color="#38bdf8" width="2.2" position="0 0 0.01"></a-text>
+          <a-text id="texto-modo-int" value="SISTEMA: NORMAL" align="center" color="#38bdf8" width="2.2" position="0 0 0.01"></a-text>
         </a-plane>
 
         <!-- TARJETA 1: NÚCLEOS CUDA -->
@@ -91,7 +94,6 @@
           <a-plane width="1" height="0.8" color="#0b2e59" material="opacity: 0.95; transparent: true"></a-plane>
           <a-plane width="1.02" height="0.06" color="#007a33" position="0 0.37 0.01"></a-plane>
           <a-text value="Núcleos CUDA" align="center" color="#ffffff" width="1.5" position="0 0.25 0.02"></a-text>
-          <!-- ID AGREGADO: desc-cuda -->
           <a-text id="desc-cuda" value="Cargando..." align="left" color="#e2e8f0" width="0.85" wrap-count="30" position="-0.45 0.1 0.02"></a-text>
         </a-entity>
 
@@ -100,16 +102,14 @@
           <a-plane width="1" height="0.8" color="#0b2e59" material="opacity: 0.95; transparent: true"></a-plane>
           <a-plane width="1.02" height="0.06" color="#007a33" position="0 0.37 0.01"></a-plane>
           <a-text value="Memoria GDDR7" align="center" color="#ffffff" width="1.5" position="0 0.25 0.02"></a-text>
-          <!-- ID AGREGADO: desc-vram -->
           <a-text id="desc-vram" value="Cargando..." align="left" color="#e2e8f0" width="0.85" wrap-count="30" position="-0.45 0.1 0.02"></a-text>
         </a-entity>
 
-        <!-- TARJETA 3: ESP32 -->
+        <!-- TARJETA 3: ESP32 Y BUS PCIE -->
         <a-entity position="0 -1 0">
           <a-plane width="1.6" height="0.6" color="#0b2e59" material="opacity: 0.95; transparent: true"></a-plane>
           <a-plane width="1.62" height="0.06" color="#007a33" position="0 0.27 0.01"></a-plane>
           <a-text value="Controlador ESP32 y Bus PCIe" align="center" color="#ffffff" width="2" position="0 0.15 0.02"></a-text>
-          <!-- ID AGREGADO: desc-esp32 -->
           <a-text id="desc-esp32" value="Cargando..." align="left" color="#e2e8f0" width="1.4" wrap-count="50" position="-0.75 0 0.02"></a-text>
         </a-entity>
 
@@ -121,26 +121,26 @@
     <!-- ========================================== -->
     <a-entity mindar-image-target="targetIndex: 1">
       <a-entity scale="0.6 0.6 0.6">
-        
+
         <a-image src="assets/images/logo-tecnm.png" position="-0.9 0.9 0" width="0.6" height="0.2"></a-image>
         <a-image src="assets/images/logo-itcelaya.png" position="0.9 0.9 0" width="0.3" height="0.3"></a-image>
 
         <a-plane position="0 0.9 0" width="1.2" height="0.15" color="#0b2e59" material="opacity: 0.9; transparent: true">
-          <a-text id="texto-modo-ext" value="SISTEMA: REPOSO" align="center" color="#38bdf8" width="2.2" position="0 0 0.01"></a-text>
+          <a-text id="texto-modo-ext" value="SISTEMA: NORMAL" align="center" color="#38bdf8" width="2.2" position="0 0 0.01"></a-text>
         </a-plane>
 
         <a-entity position="0 0.2 0">
           <a-plane width="1.8" height="0.6" color="#0b2e59" material="opacity: 0.95; transparent: true"></a-plane>
           <a-plane width="1.82" height="0.06" color="#007a33" position="0 0.27 0.01"></a-plane>
           <a-text value="Sistema Gigabyte Eagle" align="center" color="#ffffff" width="2" position="0 0.15 0.02"></a-text>
-          <a-text value="Los 3 ventiladores reales del sistema Windforce extraen el aire caliente. Su velocidad aumenta proporcionalmente a la carga de la GPU." align="left" color="#e2e8f0" width="1.6" wrap-count="55" position="-0.85 0 0.02"></a-text>
+          <a-text value="Sistema de enfriamiento escalonado de 3 ventiladores reales por PWM: 2 laterales activos en carga base y refuerzo central en Boost." align="left" color="#e2e8f0" width="1.6" wrap-count="55" position="-0.85 0 0.02"></a-text>
         </a-entity>
 
         <a-entity position="0 -0.7 0">
           <a-plane width="1.8" height="0.6" color="#0b2e59" material="opacity: 0.95; transparent: true"></a-plane>
           <a-plane width="1.82" height="0.06" color="#007a33" position="0 0.27 0.01"></a-plane>
           <a-text value="Consumo y Temperatura (TDP 145W)" align="center" color="#ffffff" width="2.2" position="0 0.15 0.02"></a-text>
-          <a-text id="desc-modo-ext" value="En reposo, el consumo es mínimo, permitiendo el modo Zero RPM (0 dB)." align="left" color="#e2e8f0" width="1.6" wrap-count="55" position="-0.85 0 0.02"></a-text>
+          <a-text id="desc-modo-ext" value="Cargando..." align="left" color="#e2e8f0" width="1.6" wrap-count="55" position="-0.85 0 0.02"></a-text>
         </a-entity>
 
       </a-entity>
@@ -149,6 +149,26 @@
   </a-scene>
 
   <script>
+    // --- CONFIGURACIÓN BLE DEL ESP32 ---
+    const BLE_DEVICE_NAME = "GPU_AR_ESP32";
+    const SERVICE_UUID    = "4fafc201-1fb5-459e-8fcc-c5c9c331914b";
+    const CHAR_UUID       = "beb5483e-36e1-4688-b7f5-ea07361b26a8";
+
+    let bleDevice = null;
+    let bleCharModo = null;
+
+    const codigoPorModo = {
+      NORMAL: "1",
+      GAMER:  "2",
+      BOOST:  "3"
+    };
+
+    const modoPorCodigo = {
+      "1": { nombre: "NORMAL", color: "#38bdf8" },
+      "2": { nombre: "GAMER",  color: "#c084fc" },
+      "3": { nombre: "BOOST",  color: "#fb7185" }
+    };
+
     // Lógica para iniciar la cámara
     document.getElementById('btn-iniciar-ar').addEventListener('click', function() {
       document.getElementById('pantalla-inicio').style.display = 'none';
@@ -157,36 +177,108 @@
       document.getElementById('hud-modos').style.display = 'flex';
 
       const scene = document.querySelector('#ar-scene');
-      scene.systems['mindar-image-system'].start();
+      if (scene && scene.systems && scene.systems['mindar-image-system']) {
+        scene.systems['mindar-image-system'].start();
+      }
     });
 
-    // --- TEXTOS DINÁMICOS PARA EL INTERIOR Y EXTERIOR ---
+    // --- TEXTOS SINCRONIZADOS CON EL HARDWARE DEL ESP32 ---
     const infoTextos = {
-      REPOSO: {
-        cuda: "En reposo, los 3,840 núcleos están inactivos. La matriz de LEDs apenas parpadea, indicando bajo consumo de energía.",
-        vram: "La memoria GDDR7 mantiene un consumo mínimo. Las texturas están en espera y el bus de 128 bits está inactivo.",
-        esp32: "El microcontrolador ESP32 gestiona el modo de ahorro de energía, apagando los LEDs no esenciales.",
-        ext: "En reposo, el consumo es mínimo (Idle). Los ventiladores se detienen por completo (Zero RPM) para lograr 0 dB de ruido."
+      NORMAL: {
+        cuda: "Carga baja en reposo. La matriz 8x8 respira suavemente en azul/cian, simulando núcleos CUDA en espera con consumo mínimo.",
+        vram: "Los 4 módulos GDDR7 pulsan en cian a baja intensidad, indicando texturas en reposo y bajo tráfico en memoria.",
+        esp32: "El ESP32 mantiene un pulso lento en el bus PCIe (10 LEDs), confirma con 1 tono del buzzer y regula el PWM al mínimo.",
+        ext: "Modo Normal (PWM mínimo): giran los 2 ventiladores laterales a velocidad suave; el ventilador central permanece en espera."
       },
       GAMING: {
-        cuda: "Carga media: los núcleos comienzan a procesar texturas y geometría. La matriz LED parpadea intensamente simulando el flujo de datos.",
-        vram: "La VRAM transfiere texturas a alta velocidad (hasta 448 GB/s). El tráfico de datos aumenta para evitar tirones en los juegos.",
-        esp32: "El ESP32 distribuye energía de manera eficiente, activando las pistas de cobre que simulan el bus PCIe 5.0.",
-        ext: "En Gaming, el TDP sube. Los ventiladores giran a velocidad media para mantener la tarjeta a ~55°C sin hacer ruido."
+        cuda: "Carga activa de juego. La matriz 8x8 genera destellos dinámicos en verde y morado representando procesamiento de shaders y geometría.",
+        vram: "Los 4 chips VRAM alternan en barrido magenta/morado, simulando transferencia rápida de texturas hacia el núcleo.",
+        esp32: "El ESP32 acelera el bus PCIe con paquetes dobles verde/morado, emite 2 tonos de confirmación y sube el PWM a nivel medio.",
+        ext: "Modo Gamer (PWM medio): los 2 ventiladores laterales aumentan claramente su velocidad para estabilizar la temperatura (~55 C)."
       },
-      TURBO: {
-        cuda: "Rendimiento máximo (DLSS 4 / IA). Los núcleos trabajan al 100%. La matriz LED se ilumina de forma errática por el estrés del silicio.",
-        vram: "La VRAM opera al límite, manejando texturas 4K e IA generativa. Los chips satélite simulan una alta transferencia de datos.",
-        esp32: "El ESP32 envía máxima energía para simular el TDP de 145W, forzando a la maqueta a su estado más exigente.",
-        ext: "En Turbo, la GPU alcanza los 145W. Los 3 ventiladores giran al 100% de su capacidad para evitar el sobrecalentamiento."
+      BOOST: {
+        cuda: "Rendimiento máximo (100%). La matriz 8x8 corre un ciclo RGB completo a alta velocidad simulando carga extrema de cómputo e IA.",
+        vram: "Los 4 bloques GDDR7 parpadean rápido en naranja y magenta, reflejando saturación del ancho de banda de memoria.",
+        esp32: "El ESP32 lleva el bus PCIe a flujo continuo máximo, lanza alerta aguda en el buzzer y libera el 100% de potencia PWM.",
+        ext: "Modo Boost (PWM 100%, TDP 145W): laterales al máximo y activación del ventilador central como refuerzo térmico total."
       }
     };
 
-    function setModo(nombreModo, colorHex) {
+    function actualizarEstadoBLE(conectado) {
+      const btnBle = document.getElementById("btn-ble");
+      if (!btnBle) return;
+      if (conectado) {
+        btnBle.textContent = "✅ BLE";
+        btnBle.classList.add("conectado");
+      } else {
+        btnBle.textContent = "🔗 BLE";
+        btnBle.classList.remove("conectado");
+      }
+    }
+
+    async function enviarModoBLE(nombreModo) {
+      if (!bleCharModo) return;
+      const cmd = codigoPorModo[nombreModo];
+      if (!cmd) return;
+      try {
+        await bleCharModo.writeValue(new TextEncoder().encode(cmd));
+      } catch (err) {
+        console.warn("Error enviando modo por BLE:", err);
+      }
+    }
+
+    function aplicarCodigoRecibido(valorStr) {
+      const info = modoPorCodigo[valorStr.trim().charAt(0)];
+      if (info) {
+        setModo(info.nombre, info.color, false);
+      }
+    }
+
+    function onNotificacionBLE(event) {
+      const valor = new TextDecoder().decode(event.target.value);
+      aplicarCodigoRecibido(valor);
+    }
+
+    async function conectarBLE() {
+      if (!navigator.bluetooth) {
+        alert("Este navegador no soporta Web Bluetooth. Usa Chrome o Brave en Android o PC.");
+        return;
+      }
+
+      try {
+        bleDevice = await navigator.bluetooth.requestDevice({
+          filters: [{ name: BLE_DEVICE_NAME }],
+          optionalServices: [SERVICE_UUID]
+        });
+
+        bleDevice.addEventListener("gattserverdisconnected", () => {
+          bleCharModo = null;
+          actualizarEstadoBLE(false);
+        });
+
+        const server = await bleDevice.gatt.connect();
+        const service = await server.getPrimaryService(SERVICE_UUID);
+        bleCharModo = await service.getCharacteristic(CHAR_UUID);
+
+        await bleCharModo.startNotifications();
+        bleCharModo.addEventListener("characteristicvaluechanged", onNotificacionBLE);
+
+        actualizarEstadoBLE(true);
+
+        // Leer el estado actual del switch físico en el ESP32 al conectar
+        const lecturaInicial = await bleCharModo.readValue();
+        aplicarCodigoRecibido(new TextDecoder().decode(lecturaInicial));
+      } catch (err) {
+        console.warn("Conexión BLE cancelada o fallida:", err);
+        actualizarEstadoBLE(false);
+      }
+    }
+
+    function setModo(nombreModo, colorHex, enviarPorBLE = true) {
       // Actualizar títulos de estado
       const textoInt = document.getElementById("texto-modo-int");
       const textoExt = document.getElementById("texto-modo-ext");
-      
+
       if (textoInt) {
         textoInt.setAttribute("value", "SISTEMA: " + nombreModo);
         textoInt.setAttribute("color", colorHex);
@@ -196,7 +288,7 @@
         textoExt.setAttribute("color", colorHex);
       }
 
-      // Actualizar los textos del INTERIOR (Núcleos, VRAM, ESP32)
+      // Actualizar tarjetas del INTERIOR (Núcleos, VRAM, ESP32)
       const descCuda = document.getElementById("desc-cuda");
       const descVram = document.getElementById("desc-vram");
       const descEsp32 = document.getElementById("desc-esp32");
@@ -207,22 +299,28 @@
         descEsp32.setAttribute("value", infoTextos[nombreModo].esp32);
       }
 
-      // Actualizar el texto del EXTERIOR (Ventiladores/TDP)
+      // Actualizar tarjeta del EXTERIOR (Ventiladores/TDP)
       const descExt = document.getElementById("desc-modo-ext");
       if (descExt) {
         descExt.setAttribute("value", infoTextos[nombreModo].ext);
       }
 
       // Actualizar botones del HUD
-      document.querySelectorAll(".hud-modos button").forEach(btn => btn.classList.remove("activo"));
-      if (nombreModo === "REPOSO") document.getElementById("btn-reposo").classList.add("activo");
-      if (nombreModo === "GAMING") document.getElementById("btn-gaming").classList.add("activo");
-      if (nombreModo === "TURBO")  document.getElementById("btn-turbo").classList.add("activo");
+      document.querySelectorAll(".hud-modos button[id^='btn-']").forEach(btn => {
+        if (btn.id !== "btn-ble") btn.classList.remove("activo");
+      });
+      if (nombreModo === "NORMAL") document.getElementById("btn-normal").classList.add("activo");
+      if (nombreModo === "GAMER")  document.getElementById("btn-gamer").classList.add("activo");
+      if (nombreModo === "BOOST")  document.getElementById("btn-boost").classList.add("activo");
+
+      if (enviarPorBLE) {
+        enviarModoBLE(nombreModo);
+      }
     }
 
-    // Inicializar la información en modo Reposo
+    // Inicializar la información en modo Normal
     window.onload = () => {
-      setModo('REPOSO', '#38bdf8');
+      setModo('NORMAL', '#38bdf8', false);
     };
   </script>
 </body>
