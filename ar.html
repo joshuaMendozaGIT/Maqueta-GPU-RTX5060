@@ -22,7 +22,7 @@
     .hud-modos button { border: none; border-radius: 8px; padding: 8px 12px; font-size: 13px; font-weight: bold; cursor: pointer; background: #232b3b; color: #e6edf3; transition: background 0.2s; }
     .hud-modos button.activo { background: #00b4d8; color: #071018; }
 
-    /* PANTALLA DE INICIO (OBLIGATORIA PARA PERMISO DE CÁMARA) */
+    /* PANTALLA DE INICIO (Para permisos de cámara) */
     #pantalla-inicio {
       position: fixed;
       top: 0; left: 0; width: 100vw; height: 100vh;
@@ -73,7 +73,9 @@
 
     <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
 
-    <!-- TARGET 0: INTERIOR -->
+    <!-- ========================================== -->
+    <!-- TARGET 0: INTERIOR                         -->
+    <!-- ========================================== -->
     <a-entity mindar-image-target="targetIndex: 0">
       <a-entity scale="0.6 0.6 0.6">
         
@@ -84,31 +86,39 @@
           <a-text id="texto-modo-int" value="SISTEMA: REPOSO" align="center" color="#38bdf8" width="2.2" position="0 0 0.01"></a-text>
         </a-plane>
 
+        <!-- TARJETA 1: NÚCLEOS CUDA -->
         <a-entity position="-1.2 0 0">
           <a-plane width="1" height="0.8" color="#0b2e59" material="opacity: 0.95; transparent: true"></a-plane>
           <a-plane width="1.02" height="0.06" color="#007a33" position="0 0.37 0.01"></a-plane>
           <a-text value="Núcleos CUDA" align="center" color="#ffffff" width="1.5" position="0 0.25 0.02"></a-text>
-          <a-text value="Los 3,840 núcleos ejecutan los cálculos del sombreado 3D. En la maqueta, la matriz de LEDs simula su actividad paralela en tiempo real." align="left" color="#e2e8f0" width="0.85" wrap-count="30" position="-0.45 0.1 0.02"></a-text>
+          <!-- ID AGREGADO: desc-cuda -->
+          <a-text id="desc-cuda" value="Cargando..." align="left" color="#e2e8f0" width="0.85" wrap-count="30" position="-0.45 0.1 0.02"></a-text>
         </a-entity>
 
+        <!-- TARJETA 2: VRAM -->
         <a-entity position="1.2 0 0">
           <a-plane width="1" height="0.8" color="#0b2e59" material="opacity: 0.95; transparent: true"></a-plane>
           <a-plane width="1.02" height="0.06" color="#007a33" position="0 0.37 0.01"></a-plane>
           <a-text value="Memoria GDDR7" align="center" color="#ffffff" width="1.5" position="0 0.25 0.02"></a-text>
-          <a-text value="Los chips a los lados representan 8 GB de VRAM. Almacenan texturas para evitar cuellos de botella en el chip GB206." align="left" color="#e2e8f0" width="0.85" wrap-count="30" position="-0.45 0.1 0.02"></a-text>
+          <!-- ID AGREGADO: desc-vram -->
+          <a-text id="desc-vram" value="Cargando..." align="left" color="#e2e8f0" width="0.85" wrap-count="30" position="-0.45 0.1 0.02"></a-text>
         </a-entity>
 
+        <!-- TARJETA 3: ESP32 -->
         <a-entity position="0 -1 0">
           <a-plane width="1.6" height="0.6" color="#0b2e59" material="opacity: 0.95; transparent: true"></a-plane>
           <a-plane width="1.62" height="0.06" color="#007a33" position="0 0.27 0.01"></a-plane>
           <a-text value="Controlador ESP32 y Bus PCIe" align="center" color="#ffffff" width="2" position="0 0.15 0.02"></a-text>
-          <a-text value="El microcontrolador gestiona la energía y los LEDs. Las pistas de cobre simulan el bus de datos PCIe 5.0 conectando los componentes." align="left" color="#e2e8f0" width="1.4" wrap-count="50" position="-0.75 0 0.02"></a-text>
+          <!-- ID AGREGADO: desc-esp32 -->
+          <a-text id="desc-esp32" value="Cargando..." align="left" color="#e2e8f0" width="1.4" wrap-count="50" position="-0.75 0 0.02"></a-text>
         </a-entity>
 
       </a-entity>
     </a-entity>
 
-    <!-- TARGET 1: EXTERIOR -->
+    <!-- ========================================== -->
+    <!-- TARGET 1: EXTERIOR                         -->
+    <!-- ========================================== -->
     <a-entity mindar-image-target="targetIndex: 1">
       <a-entity scale="0.6 0.6 0.6">
         
@@ -139,22 +149,41 @@
   </a-scene>
 
   <script>
-    // Lógica para iniciar la cámara (Obligatorio en navegadores móviles)
+    // Lógica para iniciar la cámara
     document.getElementById('btn-iniciar-ar').addEventListener('click', function() {
-      // Ocultar pantalla de inicio
       document.getElementById('pantalla-inicio').style.display = 'none';
-      
-      // Mostrar interfaz
       document.getElementById('btn-volver').style.display = 'block';
       document.getElementById('instruccion').style.display = 'block';
       document.getElementById('hud-modos').style.display = 'flex';
 
-      // Iniciar la cámara de MindAR
       const scene = document.querySelector('#ar-scene');
       scene.systems['mindar-image-system'].start();
     });
 
+    // --- TEXTOS DINÁMICOS PARA EL INTERIOR Y EXTERIOR ---
+    const infoTextos = {
+      REPOSO: {
+        cuda: "En reposo, los 3,840 núcleos están inactivos. La matriz de LEDs apenas parpadea, indicando bajo consumo de energía.",
+        vram: "La memoria GDDR7 mantiene un consumo mínimo. Las texturas están en espera y el bus de 128 bits está inactivo.",
+        esp32: "El microcontrolador ESP32 gestiona el modo de ahorro de energía, apagando los LEDs no esenciales.",
+        ext: "En reposo, el consumo es mínimo (Idle). Los ventiladores se detienen por completo (Zero RPM) para lograr 0 dB de ruido."
+      },
+      GAMING: {
+        cuda: "Carga media: los núcleos comienzan a procesar texturas y geometría. La matriz LED parpadea intensamente simulando el flujo de datos.",
+        vram: "La VRAM transfiere texturas a alta velocidad (hasta 448 GB/s). El tráfico de datos aumenta para evitar tirones en los juegos.",
+        esp32: "El ESP32 distribuye energía de manera eficiente, activando las pistas de cobre que simulan el bus PCIe 5.0.",
+        ext: "En Gaming, el TDP sube. Los ventiladores giran a velocidad media para mantener la tarjeta a ~55°C sin hacer ruido."
+      },
+      TURBO: {
+        cuda: "Rendimiento máximo (DLSS 4 / IA). Los núcleos trabajan al 100%. La matriz LED se ilumina de forma errática por el estrés del silicio.",
+        vram: "La VRAM opera al límite, manejando texturas 4K e IA generativa. Los chips satélite simulan una alta transferencia de datos.",
+        esp32: "El ESP32 envía máxima energía para simular el TDP de 145W, forzando a la maqueta a su estado más exigente.",
+        ext: "En Turbo, la GPU alcanza los 145W. Los 3 ventiladores giran al 100% de su capacidad para evitar el sobrecalentamiento."
+      }
+    };
+
     function setModo(nombreModo, colorHex) {
+      // Actualizar títulos de estado
       const textoInt = document.getElementById("texto-modo-int");
       const textoExt = document.getElementById("texto-modo-ext");
       
@@ -167,23 +196,31 @@
         textoExt.setAttribute("color", colorHex);
       }
 
-      const descExt = document.getElementById("desc-modo-ext");
-      if (descExt) {
-        if (nombreModo === "REPOSO") {
-          descExt.setAttribute("value", "En reposo, el consumo es mínimo (Idle). Los ventiladores se detienen para lograr 0 dB de ruido.");
-        } else if (nombreModo === "GAMING") {
-          descExt.setAttribute("value", "En Gaming, el TDP sube. Los ventiladores giran a velocidad media para mantener la tarjeta a ~55°C.");
-        } else if (nombreModo === "TURBO") {
-          descExt.setAttribute("value", "En Turbo, la GPU alcanza los 145W. Los ventiladores giran al 100% para evitar el sobrecalentamiento.");
-        }
+      // Actualizar los textos del INTERIOR (Núcleos, VRAM, ESP32)
+      const descCuda = document.getElementById("desc-cuda");
+      const descVram = document.getElementById("desc-vram");
+      const descEsp32 = document.getElementById("desc-esp32");
+
+      if (descCuda && descVram && descEsp32) {
+        descCuda.setAttribute("value", infoTextos[nombreModo].cuda);
+        descVram.setAttribute("value", infoTextos[nombreModo].vram);
+        descEsp32.setAttribute("value", infoTextos[nombreModo].esp32);
       }
 
+      // Actualizar el texto del EXTERIOR (Ventiladores/TDP)
+      const descExt = document.getElementById("desc-modo-ext");
+      if (descExt) {
+        descExt.setAttribute("value", infoTextos[nombreModo].ext);
+      }
+
+      // Actualizar botones del HUD
       document.querySelectorAll(".hud-modos button").forEach(btn => btn.classList.remove("activo"));
       if (nombreModo === "REPOSO") document.getElementById("btn-reposo").classList.add("activo");
       if (nombreModo === "GAMING") document.getElementById("btn-gaming").classList.add("activo");
       if (nombreModo === "TURBO")  document.getElementById("btn-turbo").classList.add("activo");
     }
 
+    // Inicializar la información en modo Reposo
     window.onload = () => {
       setModo('REPOSO', '#38bdf8');
     };

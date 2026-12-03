@@ -8,9 +8,6 @@
   <a href="index.html" class="btn-volver">⬅ Volver al Inicio</a>
 </div>
 
-# Título de la página (Ej. Núcleos CUDA)
-<!-- El resto del contenido de la página sigue aquí abajo -->
-
 <div class="stat-box">
   <h2>3,840</h2>
   <p>Núcleos CUDA en total</p>
@@ -20,6 +17,9 @@
 
 ## Información General
 Los **Núcleos CUDA** son el motor principal de la tarjeta gráfica. La RTX 5060 incorpora un total de **3,840 Núcleos CUDA**, los cuales se encargan de ejecutar los cálculos matemáticos para renderizar los gráficos, procesar la física y realizar tareas de cómputo general.
+
+<!-- IMAGEN: Chip de procesador (Unsplash) -->
+<img class="img-articulo" src="https://images.unsplash.com/photo-1518770660439-4636190af475?w=800&q=80" alt="Primer plano de un chip de procesador en una placa base">
 
 ---
 

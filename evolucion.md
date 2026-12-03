@@ -7,8 +7,6 @@
   <a href="index.html" class="btn-volver">⬅ Volver al Inicio</a>
 </div>
 
-# Evolución de la Arquitectura NVIDIA
-
 <div class="stat-box">
   <h2>2018 - 2025</h2>
   <p>La evolución dual: Gaming e Inteligencia Artificial</p>
@@ -18,6 +16,9 @@
 
 ## Información General
 La RTX 5060 no es un producto aislado; es la culminación de más de una década de evolución. En los últimos años, NVIDIA ha dividido su desarrollo en dos vertientes que se retroalimentan: las arquitecturas para **Gaming/Consumo** (que buscan renderizar juegos a altas tasas de refresco) y las arquitecturas para **Centros de Datos/IA** (enfocadas en entrenar modelos masivos de lenguaje e inteligencia artificial). La tecnología de la RTX 5060 es el resultado de llevar los avances de la IA a los hogares.
+
+<!-- IMAGEN: Tarjeta gráfica moderna (Pexels) -->
+<img class="img-articulo" src="https://images.pexels.com/photos/34590948/pexels-photo-34590948.jpeg?auto=compress&cs=tinysrgb&w=800" alt="Tarjeta gráfica moderna con sistema de enfriamiento, resultado de la evolución de NVIDIA">
 
 ---
 

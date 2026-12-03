@@ -18,6 +18,9 @@
 ## Información General
 Para entender la arquitectura, es útil seguir el "viaje" de un dato. El proceso se puede dividir en dos grandes vertientes que trabajan en conjunto: el **procesamiento gráfico tradicional** y el **procesamiento de IA**. 
 
+<!-- IMAGEN: Flujo de datos abstracto (Unsplash) -->
+<img class="img-articulo" src="https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=800&q=80" alt="Líneas de datos y conexiones tecnológicas representando el flujo de información">
+
 ---
 
 ## Explicación Detallada

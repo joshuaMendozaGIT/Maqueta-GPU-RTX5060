@@ -18,6 +18,9 @@
 ## Información General
 Una GPU no es un solo bloque monolítico. Para manejar miles de millones de operaciones por segundo, sus componentes se organizan en una jerarquía estricta que optimiza la comunicación y el reparto de trabajo. En la RTX 5060, esta organización se divide en tres niveles principales: **GPC**, **TPC** y **SM**.
 
+<!-- IMAGEN: Placa base/circuito (Unsplash) -->
+<img class="img-articulo" src="https://images.unsplash.com/photo-1555617981-dac3880eac6e?w=800&q=80" alt="Placa base de computadora mostrando la organización de los componentes">
+
 ---
 
 ## Explicación Detallada

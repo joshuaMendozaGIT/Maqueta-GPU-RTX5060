@@ -18,6 +18,9 @@
 ## Información General
 Los **RT Cores** (Ray Tracing Cores) son unidades de hardware dedicadas exclusivamente a calcular el trazado de rayos en tiempo real. La RTX 5060 equipa la **4.ª Generación** de estos núcleos, alcanzando una potencia de **58 TFLOPS**.
 
+<!-- IMAGEN: Render de Ray Tracing (MIT) -->
+<img class="img-articulo" src="https://ocw.mit.edu/courses/electrical-engineering-and-computer-science/6-837-computer-graphics-fall-2012/6-837f12.jpg" alt="Render de una escena con trazado de rayos mostrando reflejos y sombras realistas">
+
 ---
 
 ## Explicación Detallada

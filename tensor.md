@@ -19,6 +19,9 @@
 
 Los **Tensor Cores** son procesadores especializados diseñados exclusivamente para acelerar la Inteligencia Artificial (IA). La RTX 5060 cuenta con la **5.ª Generación** de estos núcleos. A diferencia de los Núcleos CUDA, realizan **operaciones de matrices** (multiplicación y suma de grandes bloques de datos) en un solo paso, el lenguaje nativo de las redes neuronales.
 
+<!-- IMAGEN: Matriz de números abstracta (Unsplash) -->
+<img class="img-articulo" src="https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=800&q=80" alt="Representación abstracta de una matriz de datos y código binario">
+
 ---
 
 ## Explicación Detallada
