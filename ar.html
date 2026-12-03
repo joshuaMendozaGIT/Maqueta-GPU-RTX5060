@@ -21,48 +21,76 @@
     .hud-modos { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 20; display: flex; gap: 8px; background: rgba(15, 20, 30, 0.85); padding: 8px 12px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.18); }
     .hud-modos button { border: none; border-radius: 8px; padding: 8px 12px; font-size: 13px; font-weight: bold; cursor: pointer; background: #232b3b; color: #e6edf3; transition: background 0.2s; }
     .hud-modos button.activo { background: #00b4d8; color: #071018; }
+
+    /* PANTALLA DE INICIO (OBLIGATORIA PARA PERMISO DE CÁMARA) */
+    #pantalla-inicio {
+      position: fixed;
+      top: 0; left: 0; width: 100vw; height: 100vh;
+      background-color: #0d1117;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 20px;
+      box-sizing: border-box;
+    }
+    #pantalla-inicio h2 { color: #00b4d8; margin-bottom: 10px; }
+    #pantalla-inicio p { color: #e2e8f0; margin-bottom: 30px; font-size: 14px; max-width: 300px; }
+    #btn-iniciar-ar {
+      background-color: #007a33; color: white; border: none;
+      padding: 15px 40px; font-size: 18px; font-weight: bold;
+      border-radius: 30px; cursor: pointer;
+      box-shadow: 0 4px 15px rgba(0, 122, 51, 0.5);
+      transition: transform 0.2s, background 0.2s;
+    }
+    #btn-iniciar-ar:active { transform: scale(0.95); background-color: #005f27; }
   </style>
 </head>
 <body>
-  <a href="index.html" class="btn-volver-ar">⬅ Inicio</a>
-  <div class="instruccion-ar">Apunta al interior o exterior de la maqueta</div>
+  <!-- PANTALLA DE INICIO -->
+  <div id="pantalla-inicio">
+    <h2>Realidad Aumentada</h2>
+    <p>Apunta la cámara al interior o exterior de la maqueta física para ver los componentes.</p>
+    <button id="btn-iniciar-ar">📷 Iniciar RA</button>
+  </div>
 
-  <div class="hud-modos">
+  <!-- ELEMENTOS DE LA INTERFAZ -->
+  <a href="index.html" class="btn-volver-ar" style="display: none;" id="btn-volver">⬅ Inicio</a>
+  <div class="instruccion-ar" style="display: none;" id="instruccion">Apunta al interior o exterior de la maqueta</div>
+
+  <div class="hud-modos" style="display: none;" id="hud-modos">
     <button id="btn-reposo" class="activo" onclick="setModo('REPOSO', '#38bdf8')">1. Reposo</button>
     <button id="btn-gaming" onclick="setModo('GAMING', '#c084fc')">2. Gaming</button>
     <button id="btn-turbo" onclick="setModo('TURBO', '#fb7185')">3. Turbo</button>
   </div>
 
-  <a-scene mindar-image="imageTargetSrc: ./targets.mind; maxTrack: 2; filterMinCF: 0.001; filterBeta: 0.01;"
-           color-space="sRGB" renderer="colorManagement: true; physicallyCorrectLights"
+  <!-- ESCENA AR -->
+<a-scene mindar-image="imageTargetSrc: ./targets.mind; maxTrack: 2; filterMinCF: 0.001; filterBeta: 0.01;"
+           color-space="sRGB" renderer="colorManagement: true, physicallyCorrectLights"
            vr-mode-ui="enabled: false" device-orientation-permission-ui="enabled: false">
 
     <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
 
-    <!-- ========================================== -->
-    <!-- TARGET 0: INTERIOR (Vista general)         -->
-    <!-- ========================================== -->
+    <!-- TARGET 0: INTERIOR -->
     <a-entity mindar-image-target="targetIndex: 0">
       <a-entity scale="0.6 0.6 0.6">
         
-        <!-- LOGOS INSTITUCIONALES FLOTANTES -->
         <a-image src="assets/images/logo-tecnm.png" position="-0.9 0.9 0" width="0.6" height="0.2"></a-image>
         <a-image src="assets/images/logo-itcelaya.png" position="0.9 0.9 0" width="0.3" height="0.3"></a-image>
 
-        <!-- INDICADOR DE MODO SUPERIOR -->
         <a-plane position="0 0.9 0" width="1.2" height="0.15" color="#0b2e59" material="opacity: 0.9; transparent: true">
           <a-text id="texto-modo-int" value="SISTEMA: REPOSO" align="center" color="#38bdf8" width="2.2" position="0 0 0.01"></a-text>
         </a-plane>
 
-        <!-- TARJETA 1: NÚCLEOS CUDA (Izquierda) -->
         <a-entity position="-1.2 0 0">
           <a-plane width="1" height="0.8" color="#0b2e59" material="opacity: 0.95; transparent: true"></a-plane>
-          <a-plane width="1.02" height="0.06" color="#007a33" position="0 0.37 0.01"></a-plane> <!-- Borde Verde -->
+          <a-plane width="1.02" height="0.06" color="#007a33" position="0 0.37 0.01"></a-plane>
           <a-text value="Núcleos CUDA" align="center" color="#ffffff" width="1.5" position="0 0.25 0.02"></a-text>
           <a-text value="Los 3,840 núcleos ejecutan los cálculos del sombreado 3D. En la maqueta, la matriz de LEDs simula su actividad paralela en tiempo real." align="left" color="#e2e8f0" width="0.85" wrap-count="30" position="-0.45 0.1 0.02"></a-text>
         </a-entity>
 
-        <!-- TARJETA 2: VRAM (Derecha) -->
         <a-entity position="1.2 0 0">
           <a-plane width="1" height="0.8" color="#0b2e59" material="opacity: 0.95; transparent: true"></a-plane>
           <a-plane width="1.02" height="0.06" color="#007a33" position="0 0.37 0.01"></a-plane>
@@ -70,7 +98,6 @@
           <a-text value="Los chips a los lados representan 8 GB de VRAM. Almacenan texturas para evitar cuellos de botella en el chip GB206." align="left" color="#e2e8f0" width="0.85" wrap-count="30" position="-0.45 0.1 0.02"></a-text>
         </a-entity>
 
-        <!-- TARJETA 3: ESP32 (Abajo) -->
         <a-entity position="0 -1 0">
           <a-plane width="1.6" height="0.6" color="#0b2e59" material="opacity: 0.95; transparent: true"></a-plane>
           <a-plane width="1.62" height="0.06" color="#007a33" position="0 0.27 0.01"></a-plane>
@@ -81,22 +108,17 @@
       </a-entity>
     </a-entity>
 
-    <!-- ========================================== -->
-    <!-- TARGET 1: EXTERIOR (Enfriamiento)          -->
-    <!-- ========================================== -->
+    <!-- TARGET 1: EXTERIOR -->
     <a-entity mindar-image-target="targetIndex: 1">
       <a-entity scale="0.6 0.6 0.6">
         
-        <!-- LOGOS INSTITUCIONALES FLOTANTES -->
         <a-image src="assets/images/logo-tecnm.png" position="-0.9 0.9 0" width="0.6" height="0.2"></a-image>
         <a-image src="assets/images/logo-itcelaya.png" position="0.9 0.9 0" width="0.3" height="0.3"></a-image>
 
-        <!-- INDICADOR DE MODO SUPERIOR -->
         <a-plane position="0 0.9 0" width="1.2" height="0.15" color="#0b2e59" material="opacity: 0.9; transparent: true">
           <a-text id="texto-modo-ext" value="SISTEMA: REPOSO" align="center" color="#38bdf8" width="2.2" position="0 0 0.01"></a-text>
         </a-plane>
 
-        <!-- TARJETA 4: VENTILADORES (Arriba) -->
         <a-entity position="0 0.2 0">
           <a-plane width="1.8" height="0.6" color="#0b2e59" material="opacity: 0.95; transparent: true"></a-plane>
           <a-plane width="1.82" height="0.06" color="#007a33" position="0 0.27 0.01"></a-plane>
@@ -104,7 +126,6 @@
           <a-text value="Los 3 ventiladores reales del sistema Windforce extraen el aire caliente. Su velocidad aumenta proporcionalmente a la carga de la GPU." align="left" color="#e2e8f0" width="1.6" wrap-count="55" position="-0.85 0 0.02"></a-text>
         </a-entity>
 
-        <!-- TARJETA 5: TDP (Abajo) -->
         <a-entity position="0 -0.7 0">
           <a-plane width="1.8" height="0.6" color="#0b2e59" material="opacity: 0.95; transparent: true"></a-plane>
           <a-plane width="1.82" height="0.06" color="#007a33" position="0 0.27 0.01"></a-plane>
@@ -118,8 +139,22 @@
   </a-scene>
 
   <script>
+    // Lógica para iniciar la cámara (Obligatorio en navegadores móviles)
+    document.getElementById('btn-iniciar-ar').addEventListener('click', function() {
+      // Ocultar pantalla de inicio
+      document.getElementById('pantalla-inicio').style.display = 'none';
+      
+      // Mostrar interfaz
+      document.getElementById('btn-volver').style.display = 'block';
+      document.getElementById('instruccion').style.display = 'block';
+      document.getElementById('hud-modos').style.display = 'flex';
+
+      // Iniciar la cámara de MindAR
+      const scene = document.querySelector('#ar-scene');
+      scene.systems['mindar-image-system'].start();
+    });
+
     function setModo(nombreModo, colorHex) {
-      // Actualizar textos de estado
       const textoInt = document.getElementById("texto-modo-int");
       const textoExt = document.getElementById("texto-modo-ext");
       
@@ -132,7 +167,6 @@
         textoExt.setAttribute("color", colorHex);
       }
 
-      // Actualizar dinámicamente la tarjeta de consumo/temperatura
       const descExt = document.getElementById("desc-modo-ext");
       if (descExt) {
         if (nombreModo === "REPOSO") {
@@ -144,14 +178,12 @@
         }
       }
 
-      // Actualizar botones
       document.querySelectorAll(".hud-modos button").forEach(btn => btn.classList.remove("activo"));
       if (nombreModo === "REPOSO") document.getElementById("btn-reposo").classList.add("activo");
       if (nombreModo === "GAMING") document.getElementById("btn-gaming").classList.add("activo");
       if (nombreModo === "TURBO")  document.getElementById("btn-turbo").classList.add("activo");
     }
 
-    // Iniciar en modo Reposo
     window.onload = () => {
       setModo('REPOSO', '#38bdf8');
     };
