@@ -3,151 +3,124 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>RA Maqueta GPU - TecNM Celaya</title>
+  <title>RA Maqueta GPU - Gigabyte RTX 5060</title>
 
-  <!-- A-Frame + MindAR Image Tracking -->
   <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
 
   <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      overflow: hidden;
-      font-family: 'Segoe UI', Arial, sans-serif;
-      background: #0d1117;
-      color: #ffffff;
-    }
-
-    /* Botón para volver a la página principal */
-    .btn-volver-ar {
-      position: fixed;
-      top: 20px;
-      left: 20px;
-      z-index: 100;
-      background-color: #0b2e59; /* Azul TecNM */
-      color: white;
-      padding: 10px 15px;
-      border-radius: 8px;
-      text-decoration: none;
-      font-weight: bold;
-      box-shadow: 0 4px 6px rgba(0,0,0,0.3);
-      border: 1px solid rgba(255,255,255,0.2);
-      font-size: 14px;
-    }
-
-    /* Instrucción superior */
-    .instruccion-ar {
-      position: fixed;
-      top: 20px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 100;
-      background: rgba(11, 46, 89, 0.85); /* Azul TecNM con transparencia */
-      color: white;
-      padding: 8px 16px;
-      border-radius: 20px;
-      font-size: 12px;
-      font-weight: bold;
-      pointer-events: none;
-      text-align: center;
-      border: 1px solid rgba(255,255,255,0.3);
-    }
-
-    /* Barra inferior para cambiar etiqueta de modo durante la demo */
-    .hud-modos {
-      position: fixed;
-      bottom: 20px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 20;
-      display: flex;
-      gap: 8px;
-      background: rgba(15, 20, 30, 0.85);
-      padding: 8px 12px;
-      border-radius: 12px;
-      border: 1px solid rgba(255, 255, 255, 0.18);
-    }
-
-    .hud-modos button {
-      border: none;
-      border-radius: 8px;
-      padding: 8px 12px;
-      font-size: 13px;
-      font-weight: bold;
-      cursor: pointer;
-      background: #232b3b;
-      color: #e6edf3;
-      transition: background 0.2s;
-    }
-
-    .hud-modos button.activo {
-      background: #00b4d8;
-      color: #071018;
-    }
+    body { margin: 0; overflow: hidden; font-family: 'Segoe UI', Arial, sans-serif; background: #0d1117; color: #fff; }
+    .btn-volver-ar { position: fixed; top: 20px; left: 20px; z-index: 100; background-color: #0b2e59; color: white; padding: 10px 15px; border-radius: 8px; text-decoration: none; font-weight: bold; box-shadow: 0 4px 6px rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.2); font-size: 14px; }
+    .instruccion-ar { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); z-index: 100; background: rgba(11, 46, 89, 0.85); color: white; padding: 8px 16px; border-radius: 20px; font-size: 12px; font-weight: bold; pointer-events: none; text-align: center; border: 1px solid rgba(255,255,255,0.3); }
+    .hud-modos { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 20; display: flex; gap: 8px; background: rgba(15, 20, 30, 0.85); padding: 8px 12px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.18); }
+    .hud-modos button { border: none; border-radius: 8px; padding: 8px 12px; font-size: 13px; font-weight: bold; cursor: pointer; background: #232b3b; color: #e6edf3; transition: background 0.2s; }
+    .hud-modos button.activo { background: #00b4d8; color: #071018; }
   </style>
 </head>
 <body>
-  <!-- Botón de regreso e instrucciones -->
   <a href="index.html" class="btn-volver-ar">⬅ Inicio</a>
-  <div class="instruccion-ar">Apunta la cámara al marcador de la maqueta</div>
+  <div class="instruccion-ar">Apunta al interior o exterior de la maqueta</div>
 
-  <!-- Selector manual de modo para la presentación -->
   <div class="hud-modos">
     <button id="btn-reposo" class="activo" onclick="setModo('REPOSO', '#38bdf8')">1. Reposo</button>
     <button id="btn-gaming" onclick="setModo('GAMING', '#c084fc')">2. Gaming</button>
     <button id="btn-turbo" onclick="setModo('TURBO', '#fb7185')">3. Turbo</button>
   </div>
 
-  <a-scene
-    mindar-image="imageTargetSrc: ./targets.mind; maxTrack: 1; filterMinCF: 0.001; filterBeta: 0.01;"
-    color-space="sRGB"
-    renderer="colorManagement: true, physicallyCorrectLights"
-    vr-mode-ui="enabled: false"
-    device-orientation-permission-ui="enabled: false">
+  <a-scene mindar-image="imageTargetSrc: ./targets.mind; maxTrack: 2; filterMinCF: 0.001; filterBeta: 0.01;"
+           color-space="sRGB" renderer="colorManagement: true, physicallyCorrectLights"
+           vr-mode-ui="enabled: false" device-orientation-permission-ui="enabled: false">
 
     <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
 
-    <!-- Entidad anclada al marcador/imagen detectada (index 0) -->
+    <!-- ========================================== -->
+    <!-- TARGET 0: INTERIOR (Procesadores y VRAM)   -->
+    <!-- ========================================== -->
     <a-entity mindar-image-target="targetIndex: 0">
-
-      <!-- Etiqueta principal de estado/modo -->
-      <a-plane id="panel-modo" position="0 0.48 0.04" width="1.15" height="0.22"
-               color="#0f172a" material="opacity: 0.88; transparent: true">
-        <a-text id="texto-modo" value="MODO ACTIVO: REPOSO" align="center" color="#38bdf8"
-                width="1.8" position="0 0 0.01"></a-text>
+      <!-- Panel Superior de Modo -->
+      <a-plane id="panel-modo-int" position="0 0.55 0.04" width="1.4" height="0.22" color="#0f172a" material="opacity: 0.88; transparent: true">
+        <a-text id="texto-modo-int" value="MODO: REPOSO" align="center" color="#38bdf8" width="2.2" position="0 0 0.01"></a-text>
       </a-plane>
 
-      <!-- Etiqueta Núcleo / Matriz 8x8 -->
-      <a-plane position="0 0.05 0.04" width="0.72" height="0.18"
-               color="#111827" material="opacity: 0.85; transparent: true">
-        <a-text value="Nucleo / Matriz (64 LEDs)" align="center" color="#ffffff"
-                width="1.35" position="0 0 0.01"></a-text>
+      <!-- Etiquetas Fijas de Componentes -->
+      <a-plane position="0 0.05 0.04" width="0.8" height="0.18" color="#111827" material="opacity: 0.85; transparent: true">
+        <a-text value="Nucleo / Matriz" align="center" color="#ffffff" width="1.5" position="0 0 0.01"></a-text>
       </a-plane>
 
-      <!-- Etiqueta Chips VRAM -->
-      <a-plane position="0 -0.24 0.04" width="0.86" height="0.18"
-               color="#111827" material="opacity: 0.85; transparent: true">
-        <a-text value="VRAM x4 (8 LEDs / Bus D26)" align="center" color="#93c5fd"
-                width="1.4" position="0 0 0.01"></a-text>
+      <a-plane position="0 -0.24 0.04" width="0.8" height="0.18" color="#111827" material="opacity: 0.85; transparent: true">
+        <a-text value="VRAM GDDR7" align="center" color="#93c5fd" width="1.5" position="0 0 0.01"></a-text>
       </a-plane>
 
-      <!-- Etiqueta Controlador y Switch -->
-      <a-plane position="0 -0.50 0.04" width="0.92" height="0.18"
-               color="#111827" material="opacity: 0.85; transparent: true">
-        <a-text value="ESP32 + Switch (D18 / D23)" align="center" color="#fcd34d"
-                width="1.4" position="0 0 0.01"></a-text>
+      <a-plane position="0 -0.55 0.04" width="0.9" height="0.18" color="#111827" material="opacity: 0.85; transparent: true">
+        <a-text value="ESP32 (Controlador)" align="center" color="#fcd34d" width="1.5" position="0 0 0.01"></a-text>
       </a-plane>
 
+      <!-- NUEVO: Panel de Descripción Dinámica (Abajo) -->
+      <a-plane position="0 -0.85 0.04" width="1.6" height="0.25" color="#0f172a" material="opacity: 0.9; transparent: true">
+        <a-text id="desc-modo-int" value="Bajo consumo. LEDs tenues." align="center" color="#e2e8f0" width="2.5" wrap-count="40" position="0 0 0.01"></a-text>
+      </a-plane>
     </a-entity>
+
+    <!-- ========================================== -->
+    <!-- TARGET 1: EXTERIOR (Ventiladores)          -->
+    <!-- ========================================== -->
+    <a-entity mindar-image-target="targetIndex: 1">
+      <!-- Panel Superior de Modo -->
+      <a-plane id="panel-modo-ext" position="0 0.55 0.04" width="1.4" height="0.22" color="#0f172a" material="opacity: 0.88; transparent: true">
+        <a-text id="texto-modo-ext" value="SISTEMA: REPOSO" align="center" color="#38bdf8" width="2.2" position="0 0 0.01"></a-text>
+      </a-plane>
+
+      <!-- Etiquetas de Ventiladores -->
+      <a-plane position="-0.4 0 0.04" width="0.7" height="0.18" color="#111827" material="opacity: 0.85; transparent: true">
+        <a-text value="Ventilador 1" align="center" color="#ffffff" width="1.3" position="0 0 0.01"></a-text>
+      </a-plane>
+
+      <a-plane position="0.4 0 0.04" width="0.7" height="0.18" color="#111827" material="opacity: 0.85; transparent: true">
+        <a-text value="Ventilador 2" align="center" color="#ffffff" width="1.3" position="0 0 0.01"></a-text>
+      </a-plane>
+
+      <!-- NUEVO: Panel de Descripción Dinámica (Abajo) -->
+      <a-plane position="0 -0.55 0.04" width="1.6" height="0.25" color="#0f172a" material="opacity: 0.9; transparent: true">
+        <a-text id="desc-modo-ext" value="Flujo de aire mínimo. 0 dB." align="center" color="#e2e8f0" width="2.5" wrap-count="40" position="0 0 0.01"></a-text>
+      </a-plane>
+    </a-entity>
+
   </a-scene>
 
   <script>
     function setModo(nombreModo, colorHex) {
-      const textoEl = document.getElementById("texto-modo");
-      textoEl.setAttribute("value", "MODO ACTIVO: " + nombreModo);
-      textoEl.setAttribute("color", colorHex);
+      // Textos para el Target 0 (Interior)
+      const textoInt = document.getElementById("texto-modo-int");
+      const descInt = document.getElementById("desc-modo-int");
+      
+      // Textos para el Target 1 (Exterior)
+      const textoExt = document.getElementById("texto-modo-ext");
+      const descExt = document.getElementById("desc-modo-ext");
 
+      if (textoInt && descInt) {
+        textoInt.setAttribute("value", "MODO: " + nombreModo);
+        textoInt.setAttribute("color", colorHex);
+      }
+      if (textoExt && descExt) {
+        textoExt.setAttribute("value", "SISTEMA: " + nombreModo);
+        textoExt.setAttribute("color", colorHex);
+      }
+
+      // Lógica de descripciones según el modo
+      if (nombreModo === "REPOSO") {
+        if (descInt) descInt.setAttribute("value", "Carga baja. La matriz LED muestra actividad mínima (Idle).");
+        if (descExt) descExt.setAttribute("value", "Ventiladores detenidos (Zero RPM). Temperatura estable.");
+      } 
+      else if (nombreModo === "GAMING") {
+        if (descInt) descInt.setAttribute("value", "Carga media. Los Núcleos CUDA procesan gráficos. LEDs parpadeando.");
+        if (descExt) descExt.setAttribute("value", "Ventiladores girando a velocidad media para mantener los 55°C.");
+      } 
+      else if (nombreModo === "TURBO") {
+        if (descInt) descInt.setAttribute("value", "Máximo rendimiento (DLSS 4 / IA). TDP a 145W. LEDs al máximo.");
+        if (descExt) descExt.setAttribute("value", "Ventiladores Gigabyte Eagle al 100%. Disipando el calor máximo.");
+      }
+
+      // Actualizar clases de los botones
       document.querySelectorAll(".hud-modos button").forEach(btn => btn.classList.remove("activo"));
       if (nombreModo === "REPOSO") document.getElementById("btn-reposo").classList.add("activo");
       if (nombreModo === "GAMING") document.getElementById("btn-gaming").classList.add("activo");
