@@ -19,7 +19,7 @@
 </head>
 <body>
   <a href="index.html" class="btn-volver-ar">⬅ Inicio</a>
-  <div class="instruccion-ar">Apunta al interior o exterior de la maqueta</div>
+  <div class="instruccion-ar">Toca las etiquetas verdes para leer más</div>
 
   <div class="hud-modos">
     <button id="btn-reposo" class="activo" onclick="setModo('REPOSO', '#38bdf8')">1. Reposo</button>
@@ -31,83 +31,60 @@
            color-space="sRGB" renderer="colorManagement: true, physicallyCorrectLights"
            vr-mode-ui="enabled: false" device-orientation-permission-ui="enabled: false">
 
-    <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
+    <!-- Cámara configurada para detectar toques (clics) -->
+    <a-camera position="0 0 0" look-controls="enabled: false" cursor="rayOrigin: mouse" raycaster="objects: .clickable"></a-camera>
 
     <!-- ========================================== -->
-    <!-- TARGET 0: INTERIOR (Procesadores y VRAM)   -->
+    <!-- TARGET 0: INTERIOR                         -->
     <!-- ========================================== -->
     <a-entity mindar-image-target="targetIndex: 0">
-      <!-- Contenedor para escalar todo el UI del interior -->
       <a-entity scale="0.65 0.65 0.65">
         
-        <!-- Panel Superior de Modo -->
-        <a-plane id="panel-modo-int" position="0 0.6 0.02" width="1.6" height="0.2" color="#0f172a" material="opacity: 0.9; transparent: true">
-          <a-text id="texto-modo-int" value="ESTADO: REPOSO" align="center" color="#38bdf8" width="2.5" position="0 0 0.01"></a-text>
+        <a-plane position="0 0.6 0.02" width="1.8" height="0.2" color="#0b2e59" material="opacity: 0.95; transparent: true">
+          <a-text id="texto-modo-int" value="MODO: REPOSO" align="center" color="#38bdf8" width="2.5" position="0 0 0.01"></a-text>
         </a-plane>
 
-        <!-- Etiqueta Matriz LED (Centro) -->
-        <a-plane position="0 0.1 0.02" width="0.9" height="0.22" color="#111827" material="opacity: 0.85; transparent: true">
-          <a-text value="Matriz de LEDs (Núcleos CUDA)" align="center" color="#ffffff" width="1.6" position="0 0 0.01"></a-text>
+        <!-- BOTÓN 1: Núcleos CUDA -->
+        <a-plane class="clickable" data-target="panel-nucleos" position="-0.8 0.2 0.02" width="0.7" height="0.2" color="#007a33" material="opacity: 0.9; transparent: true">
+          <a-text value="Núcleos CUDA ⓘ" align="center" color="#ffffff" width="1.3" position="0 0 0.01"></a-text>
         </a-plane>
 
-        <!-- Etiqueta VRAM (Izquierda) -->
-        <a-plane position="-0.6 -0.2 0.02" width="0.8" height="0.22" color="#111827" material="opacity: 0.85; transparent: true">
-          <a-text value="Chips Satélite (VRAM GDDR7)" align="center" color="#93c5fd" width="1.4" position="0 0 0.01"></a-text>
+        <!-- CUADRO DE TEXTO OCULTO 1 -->
+        <a-plane id="panel-nucleos" visible="false" position="-0.8 -0.3 0.02" width="1.2" height="0.8" color="#111827" material="opacity: 0.95; transparent: true">
+          <a-text value="Los 3,840 Núcleos CUDA son el motor principal. En esta maqueta, la matriz de 64 LEDs simula su actividad. Al procesar texturas y geometría, los LEDs se encienden y parpadean para representar el tráfico de datos." align="left" color="#e2e8f0" width="1.6" wrap-count="35" position="-0.5 0.3 0.01"></a-text>
         </a-plane>
 
-        <!-- Etiqueta ESP32 (Derecha) -->
-        <a-plane position="0.6 -0.2 0.02" width="0.8" height="0.22" color="#111827" material="opacity: 0.85; transparent: true">
-          <a-text value="ESP32 (Controlador de Energía)" align="center" color="#fcd34d" width="1.4" position="0 0 0.01"></a-text>
+        <!-- BOTÓN 2: VRAM -->
+        <a-plane class="clickable" data-target="panel-vram" position="-0.8 -0.1 0.02" width="0.7" height="0.2" color="#007a33" material="opacity: 0.9; transparent: true">
+          <a-text value="Memoria VRAM ⓘ" align="center" color="#ffffff" width="1.3" position="0 0 0.01"></a-text>
         </a-plane>
 
-        <!-- Etiqueta Cobre (Abajo) -->
-        <a-plane position="0 -0.5 0.02" width="0.9" height="0.22" color="#111827" material="opacity: 0.85; transparent: true">
-          <a-text value="Cinta de cobre (Bus PCIe)" align="center" color="#fca5a5" width="1.4" position="0 0 0.01"></a-text>
-        </a-plane>
-
-        <!-- Panel de Descripción Dinámica (Muy abajo) -->
-        <a-plane position="0 -0.85 0.02" width="1.8" height="0.25" color="#0b2e59" material="opacity: 0.95; transparent: true; border: 1px solid #007a33">
-          <a-text id="desc-modo-int" value="Bajo consumo. La matriz LED muestra actividad mínima." align="center" color="#e2e8f0" width="2.8" wrap-count="45" position="0 0 0.01"></a-text>
+        <!-- CUADRO DE TEXTO OCULTO 2 -->
+        <a-plane id="panel-vram" visible="false" position="0.2 0.1 0.02" width="1.2" height="0.8" color="#111827" material="opacity: 0.95; transparent: true">
+          <a-text value="Los chips a los lados representan la memoria GDDR7. Almacenan temporalmente las texturas y modelos 3D. Cuentan con un bus de 128 bits y alcanzan velocidades de 28 Gbps para alimentar a la GPU." align="left" color="#e2e8f0" width="1.6" wrap-count="35" position="-0.5 0.3 0.01"></a-text>
         </a-plane>
 
       </a-entity>
     </a-entity>
 
     <!-- ========================================== -->
-    <!-- TARGET 1: EXTERIOR (Ventiladores)          -->
+    <!-- TARGET 1: EXTERIOR                         -->
     <!-- ========================================== -->
     <a-entity mindar-image-target="targetIndex: 1">
-      <!-- Contenedor para escalar todo el UI del exterior -->
       <a-entity scale="0.65 0.65 0.65">
         
-        <!-- Panel Superior de Modo -->
-        <a-plane id="panel-modo-ext" position="0 0.6 0.02" width="1.6" height="0.2" color="#0f172a" material="opacity: 0.9; transparent: true">
+        <a-plane position="0 0.6 0.02" width="1.8" height="0.2" color="#0b2e59" material="opacity: 0.95; transparent: true">
           <a-text id="texto-modo-ext" value="SISTEMA: REPOSO" align="center" color="#38bdf8" width="2.5" position="0 0 0.01"></a-text>
         </a-plane>
 
-        <!-- Etiqueta Ventilador 1 -->
-        <a-plane position="-0.6 0.1 0.02" width="0.7" height="0.22" color="#111827" material="opacity: 0.85; transparent: true">
-          <a-text value="Ventilador 1" align="center" color="#ffffff" width="1.3" position="0 0 0.01"></a-text>
+        <!-- BOTÓN 3: Ventiladores -->
+        <a-plane class="clickable" data-target="panel-ventiladores" position="0 -0.1 0.02" width="0.8" height="0.2" color="#007a33" material="opacity: 0.9; transparent: true">
+          <a-text value="Ventiladores ⓘ" align="center" color="#ffffff" width="1.4" position="0 0 0.01"></a-text>
         </a-plane>
 
-        <!-- Etiqueta Ventilador 2 (Centro) -->
-        <a-plane position="0 0.1 0.02" width="0.7" height="0.22" color="#111827" material="opacity: 0.85; transparent: true">
-          <a-text value="Ventilador 2" align="center" color="#ffffff" width="1.3" position="0 0 0.01"></a-text>
-        </a-plane>
-
-        <!-- Etiqueta Ventilador 3 -->
-        <a-plane position="0.6 0.1 0.02" width="0.7" height="0.22" color="#111827" material="opacity: 0.85; transparent: true">
-          <a-text value="Ventilador 3" align="center" color="#ffffff" width="1.3" position="0 0 0.01"></a-text>
-        </a-plane>
-
-        <!-- Etiqueta Sistema Windforce -->
-        <a-plane position="0 -0.3 0.02" width="1.2" height="0.22" color="#111827" material="opacity: 0.85; transparent: true">
-          <a-text value="Disipador Gigabyte Eagle" align="center" color="#93c5fd" width="1.8" position="0 0 0.01"></a-text>
-        </a-plane>
-
-        <!-- Panel de Descripción Dinámica -->
-        <a-plane position="0 -0.65 0.02" width="1.8" height="0.25" color="#0b2e59" material="opacity: 0.95; transparent: true; border: 1px solid #007a33">
-          <a-text id="desc-modo-ext" value="Flujo de aire mínimo. 0 dB (Zero RPM)." align="center" color="#e2e8f0" width="2.8" wrap-count="45" position="0 0 0.01"></a-text>
+        <!-- CUADRO DE TEXTO OCULTO 3 -->
+        <a-plane id="panel-ventiladores" visible="false" position="0 -0.6 0.02" width="1.4" height="0.8" color="#111827" material="opacity: 0.95; transparent: true">
+          <a-text value="El sistema Gigabyte Eagle MAX OC cuenta con 3 ventiladores. Su función es disipar el calor generado por el chip GB206. Al aumentar la carga de trabajo (Gaming o Turbo), los ventiladores giran más rápido para mantener temperaturas óptimas." align="left" color="#e2e8f0" width="1.8" wrap-count="35" position="-0.6 0.3 0.01"></a-text>
         </a-plane>
 
       </a-entity>
@@ -116,17 +93,33 @@
   </a-scene>
 
   <script>
+    // Lógica para abrir y cerrar los paneles al hacer clic
+    document.querySelectorAll('.clickable').forEach(boton => {
+      boton.addEventListener('click', function () {
+        const targetId = this.getAttribute('data-target');
+        const panel = document.getElementById(targetId);
+        
+        if (panel) {
+          const isVisible = panel.getAttribute('visible');
+          // Cambia el estado (si está visible lo oculta, si no, lo muestra)
+          panel.setAttribute('visible', !isVisible);
+        }
+      });
+    });
+
+    // Lógica de los botones del HUD (Reposo, Gaming, Turbo)
+    const textos = {
+      REPOSO: { color: "#38bdf8", nombre: "REPOSO" },
+      GAMING: { color: "#c084fc", nombre: "GAMING" },
+      TURBO: { color: "#fb7185", nombre: "TURBO" }
+    };
+
     function setModo(nombreModo, colorHex) {
-      // Actualizar textos de los paneles superiores
       const textoInt = document.getElementById("texto-modo-int");
       const textoExt = document.getElementById("texto-modo-ext");
-      
-      // Actualizar textos de las descripciones
-      const descInt = document.getElementById("desc-modo-int");
-      const descExt = document.getElementById("desc-modo-ext");
 
       if (textoInt) {
-        textoInt.setAttribute("value", "ESTADO: " + nombreModo);
+        textoInt.setAttribute("value", "MODO: " + nombreModo);
         textoInt.setAttribute("color", colorHex);
       }
       if (textoExt) {
@@ -134,21 +127,6 @@
         textoExt.setAttribute("color", colorHex);
       }
 
-      // Cambiar descripciones según el modo
-      if (nombreModo === "REPOSO") {
-        if (descInt) descInt.setAttribute("value", "Bajo consumo (Idle). La matriz LED muestra actividad mínima.");
-        if (descExt) descExt.setAttribute("value", "Ventiladores detenidos (Zero RPM). Temperatura estable.");
-      } 
-      else if (nombreModo === "GAMING") {
-        if (descInt) descInt.setAttribute("value", "Carga media. Los Núcleos CUDA procesan texturas. LEDs parpadeando.");
-        if (descExt) descExt.setAttribute("value", "Ventiladores a velocidad media para mantener los 55°C.");
-      } 
-      else if (nombreModo === "TURBO") {
-        if (descInt) descInt.setAttribute("value", "Máximo rendimiento (DLSS 4 / IA). TDP a 145W. LEDs al máximo.");
-        if (descExt) descExt.setAttribute("value", "Ventiladores Gigabyte Eagle al 100%. Disipando calor máximo.");
-      }
-
-      // Actualizar clases de los botones
       document.querySelectorAll(".hud-modos button").forEach(btn => btn.classList.remove("activo"));
       if (nombreModo === "REPOSO") document.getElementById("btn-reposo").classList.add("activo");
       if (nombreModo === "GAMING") document.getElementById("btn-gaming").classList.add("activo");
