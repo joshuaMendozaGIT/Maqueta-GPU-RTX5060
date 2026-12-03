@@ -13,7 +13,7 @@
   <p>Rendimiento en Inteligencia Artificial</p>
 </div>
 
-<img src="images/tensor_cores.jpg" alt="Esquema de Tensor Cores e IA" class="img-componente">
+<img src="assets/images/tensor_cores.jpg" alt="Esquema de Tensor Cores e IA" class="img-componente">
 
 ## Información General
 

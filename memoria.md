@@ -13,7 +13,7 @@
   <p>Ancho de Banda (8 GB GDDR7)</p>
 </div>
 
-<img src="images/memoria_gpu.jpg" alt="Esquema del bus de memoria" class="img-componente">
+<img src="assets/images/memoria_gpu.png" alt="Esquema del bus de memoria" class="img-componente">
 
 ## Información General
 El subsistema de memoria determina la velocidad a la que la GPU puede leer y escribir datos. La RTX 5060 cuenta con **8 GB de memoria GDDR7**, un bus de **128 bits** y un ancho de banda de **448 GB/s**, empaquetado en un diseño térmico de **145 W**.
